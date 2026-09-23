@@ -1,0 +1,80 @@
+from langchain_community.vectorstores import FAISS
+from langchain_core.documents import Document
+from langchain_core.output_parsers import StrOutputParser
+from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings
+
+from configuracao import PASTA_FAISS
+
+SEM_RESPOSTA = "Não encontrei informações suficientes no histórico de OS."
+
+PROMPT = """Você é um assistente técnico especialista. Use EXCLUSIVAMENTE o contexto de OS antigas abaixo para responder à pergunta.
+Se a resposta não estiver no contexto, diga: "{sem_resposta}"
+NUNCA invente soluções.
+
+Contexto de OS Antigas:
+{contexto}
+
+Pergunta: {pergunta}
+Resposta:"""
+
+embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
+cadeia = ChatGoogleGenerativeAI(model="gemini-flash-latest", temperature=0.2) | StrOutputParser()
+
+_cache = {"mtime": None, "store": None}
+
+
+def carregar_indice():
+    arquivo = PASTA_FAISS / "index.faiss"
+    if not arquivo.exists():
+        return None
+
+    mtime = arquivo.stat().st_mtime
+    if _cache["mtime"] != mtime:
+        _cache["store"] = FAISS.load_local(
+            str(PASTA_FAISS), embeddings, allow_dangerous_deserialization=True
+        )
+        _cache["mtime"] = mtime
+    return _cache["store"]
+
+
+def atualizar_base_vetorial(dados_os):
+    vector_store = carregar_indice()
+    existentes = set(vector_store.index_to_docstore_id.values()) if vector_store else set()
+
+    documentos = [
+        Document(
+            page_content=f"Problema: {os_item['servico_solicitado']}\nSolução: {os_item['servico_realizado']}",
+            metadata={"id": os_item["id"]},
+        )
+        for os_item in dados_os
+        if str(os_item["id"]) not in existentes
+        and (os_item["servico_solicitado"].strip() or os_item["servico_realizado"].strip())
+    ]
+    if not documentos:
+        return
+
+    ids = [str(doc.metadata["id"]) for doc in documentos]
+    if vector_store is None:
+        vector_store = FAISS.from_documents(documentos, embeddings, ids=ids)
+    else:
+        vector_store.add_documents(documentos, ids=ids)
+
+    vector_store.save_local(str(PASTA_FAISS))
+
+
+def consultar_ia(pergunta):
+    vector_store = carregar_indice()
+    if vector_store is None:
+        return SEM_RESPOSTA, []
+
+    docs = vector_store.similarity_search(pergunta, k=5)
+    contexto = "\n\n---\n\n".join(doc.page_content for doc in docs)
+
+    resposta = cadeia.invoke(
+        PROMPT.format(sem_resposta=SEM_RESPOSTA, contexto=contexto, pergunta=pergunta)
+    )
+
+    if resposta.strip().startswith(SEM_RESPOSTA):
+        return resposta, []
+
+    return resposta, [doc.metadata["id"] for doc in docs]

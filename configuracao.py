@@ -1,0 +1,18 @@
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent
+
+load_dotenv(BASE_DIR / ".env")
+
+DSN = os.getenv("DSN")
+DB_USER = os.getenv("DB_USER")
+DB_PASSWORD = os.getenv("DB_PASSWORD")
+
+PASTA_FAISS = BASE_DIR / "banco_faiss"
+
+SINC_HORA = int(os.getenv("SINC_HORA", "3"))
+SINC_MINUTOS = int(os.getenv("SINC_MINUTOS", "0"))
+SINC_MESES = int(os.getenv("SINC_MESES", "6"))
