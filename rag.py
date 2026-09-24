@@ -1,3 +1,4 @@
+import time
 from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
 from langchain_core.output_parsers import StrOutputParser
@@ -6,6 +7,8 @@ from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmb
 from configuracao import PASTA_FAISS
 
 SEM_RESPOSTA = "Não encontrei informações suficientes no histórico de OS."
+LOTE = 90
+PAUSA = 60
 
 PROMPT = """Você é um assistente técnico especialista. Use EXCLUSIVAMENTE o contexto de OS antigas abaixo para responder à pergunta.
 Se a resposta não estiver no contexto, diga: "{sem_resposta}"
@@ -18,7 +21,7 @@ Pergunta: {pergunta}
 Resposta:"""
 
 embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
-cadeia = ChatGoogleGenerativeAI(model="gemini-flash-latest", temperature=0.2) | StrOutputParser()
+cadeia = ChatGoogleGenerativeAI(model="gemini-3.6-flash", temperature=0.2) | StrOutputParser()
 
 _cache = {"mtime": None, "store": None}
 
@@ -50,16 +53,20 @@ def atualizar_base_vetorial(dados_os):
         if str(os_item["id"]) not in existentes
         and (os_item["servico_solicitado"].strip() or os_item["servico_realizado"].strip())
     ]
-    if not documentos:
-        return
 
-    ids = [str(doc.metadata["id"]) for doc in documentos]
-    if vector_store is None:
-        vector_store = FAISS.from_documents(documentos, embeddings, ids=ids)
-    else:
-        vector_store.add_documents(documentos, ids=ids)
+    for inicio in range(0, len(documentos), LOTE):
+        lote = documentos[inicio:inicio + LOTE]
+        ids = [str(doc.metadata["id"]) for doc in lote]
 
-    vector_store.save_local(str(PASTA_FAISS))
+        if vector_store is None:
+            vector_store = FAISS.from_documents(lote, embeddings, ids=ids)
+        else:
+            vector_store.add_documents(lote, ids=ids)
+
+        vector_store.save_local(str(PASTA_FAISS))
+
+        if inicio + LOTE < len(documentos):
+            time.sleep(PAUSA)
 
 
 def consultar_ia(pergunta):
