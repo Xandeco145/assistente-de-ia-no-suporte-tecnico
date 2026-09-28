@@ -16,3 +16,5 @@ PASTA_FAISS = BASE_DIR / "banco_faiss"
 SINC_HORA = int(os.getenv("SINC_HORA", "3"))
 SINC_MINUTOS = int(os.getenv("SINC_MINUTOS", "0"))
 SINC_MESES = int(os.getenv("SINC_MESES", "6"))
+
+COOLDOWN_SEGUNDOS = float(os.getenv("COOLDOWN_SEGUNDOS", "5"))

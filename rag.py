@@ -6,13 +6,14 @@ from langchain_google_genai import ChatGoogleGenerativeAI, GoogleGenerativeAIEmb
 
 from configuracao import PASTA_FAISS
 
-SEM_RESPOSTA = "Não encontrei informações suficientes no histórico de OS."
+SEM_RESPOSTA = "Não encontrei resultados relevantes. Solicite ajuda a um técnico de nível superior."
 LOTE = 90
 PAUSA = 60
 
 PROMPT = """Você é um assistente técnico especialista. Use EXCLUSIVAMENTE o contexto de OS antigas abaixo para responder à pergunta.
 Se a resposta não estiver no contexto, diga: "{sem_resposta}"
 NUNCA invente soluções.
+NUNCA pesquise na web.
 
 Contexto de OS Antigas:
 {contexto}
@@ -21,7 +22,8 @@ Pergunta: {pergunta}
 Resposta:"""
 
 embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
-cadeia = ChatGoogleGenerativeAI(model="gemini-3.6-flash", temperature=0.2) | StrOutputParser()
+cadeia = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite", temperature=0.0, generation_config={
+        "thinking_level": "low"}) | StrOutputParser()
 
 _cache = {"mtime": None, "store": None}
 
@@ -74,7 +76,7 @@ def consultar_ia(pergunta):
     if vector_store is None:
         return SEM_RESPOSTA, []
 
-    docs = vector_store.similarity_search(pergunta, k=5)
+    docs = vector_store.similarity_search(pergunta, k=3)
     contexto = "\n\n---\n\n".join(doc.page_content for doc in docs)
 
     resposta = cadeia.invoke(
