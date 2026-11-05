@@ -12,6 +12,7 @@ DB_USER = os.getenv("DB_USER")
 DB_PASSWORD = os.getenv("DB_PASSWORD")
 
 PASTA_FAISS = BASE_DIR / "banco_faiss"
+PASTA_LOGS = BASE_DIR / "logs"
 
 SINC_HORA = int(os.getenv("SINC_HORA", "3"))
 SINC_MINUTOS = int(os.getenv("SINC_MINUTOS", "0"))

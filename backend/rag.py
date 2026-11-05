@@ -22,8 +22,57 @@ Pergunta: {pergunta}
 Resposta:"""
 
 embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
-cadeia = ChatGoogleGenerativeAI(model="gemini-3.5-flash-lite", temperature=0.0, generation_config={
-        "thinking_level": "low"}) | StrOutputParser()
+gemini_31 = ChatGoogleGenerativeAI(
+    model="gemini-3.1-flash-lite",
+    temperature=0.0,
+    thinking_budget=0,
+    max_retries=0,
+    timeout=12,
+)
+
+gemini_35l = ChatGoogleGenerativeAI(
+    model="gemini-3.5-flash-lite",
+    thinking_level="low",
+    # temperature=0.0,
+    # thinking_budget=0,
+    max_retries=0,
+    timeout=12,
+)
+
+gemini_35 = ChatGoogleGenerativeAI(
+    model="gemini-3.5-flash",
+    temperature=0.0,
+    thinking_budget=0,
+    max_retries=0,
+    timeout=12,
+)
+
+gemini_36 = ChatGoogleGenerativeAI(
+    model="gemini-3.6-flash",
+    temperature=0.0,
+    thinking_budget=0,
+    max_retries=0,
+    timeout=12,
+)
+
+gemini_37 = ChatGoogleGenerativeAI(
+    model="gemini-3.7-flash",
+    temperature=0.0,
+    thinking_budget=0,
+    max_retries=0,
+    timeout=12,
+)
+
+gemini_38 = ChatGoogleGenerativeAI(
+    model="gemini-3.8-flash",
+    temperature=0.0,
+    thinking_budget=0,
+    max_retries=0,
+    timeout=12,
+)
+
+cadeia = gemini_35l.with_fallbacks([gemini_36, gemini_35, gemini_37, gemini_31, gemini_38]) | StrOutputParser()
+
 
 _cache = {"mtime": None, "store": None}
 
@@ -69,6 +118,8 @@ def atualizar_base_vetorial(dados_os):
 
         if inicio + LOTE < len(documentos):
             time.sleep(PAUSA)
+
+        return [doc.metadata["id"] for doc in documentos]
 
 
 def consultar_ia(pergunta):
