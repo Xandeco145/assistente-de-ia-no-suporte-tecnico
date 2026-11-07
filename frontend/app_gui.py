@@ -166,4 +166,5 @@ def main(page: ft.Page):
 
     page.add(tela_chat, tela_config)
 
-ft.run(main)
+if __name__ == "__main__":
+    ft.run(main)
