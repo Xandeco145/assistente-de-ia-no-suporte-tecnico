@@ -119,7 +119,7 @@ def atualizar_base_vetorial(dados_os):
         if inicio + LOTE < len(documentos):
             time.sleep(PAUSA)
 
-        return [doc.metadata["id"] for doc in documentos]
+    return [doc.metadata["id"] for doc in documentos]
 
 
 def consultar_ia(pergunta):
