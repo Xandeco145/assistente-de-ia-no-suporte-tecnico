@@ -4,10 +4,9 @@ Assistente de IA para analistas de suporte técnico. Ele responde dúvidas em li
 
 > **Projeto acadêmico.** Curso Superior de Tecnologia em Análise e Desenvolvimento de Sistemas (ULBRA EAD), disciplina Projeto Tecnológico em Desenvolvimento de Sistemas. Todos os dados usados neste repositório são **fictícios**, criados apenas para testes e apresentação segura do projeto.
 
-<!-- TODO: adicione capturas de tela em docs/img/ e descomente as linhas abaixo
-![Tela do chat](docs/img/chat.png)
-![Tela de configurações](docs/img/configuracoes.png)
--->
+![Tela do chat](docs/img/chat.PNG)
+
+![Tela de configurações](docs/img/config.PNG)
 
 ## Sumário
 
@@ -326,7 +325,6 @@ Os módulos do backend usam imports "planos" (`from configuracao import ...`), p
 
 Desenvolvido por **Alexandre Bueno Nunes**. Ferramentas de IA foram usadas como apoio no desenvolvimento e na documentação; a declaração completa de uso consta no documento da avaliação.
 
-## Licença
+## 📄 Licença
 
-<!-- TODO: escolha uma licença (por exemplo MIT) e inclua o arquivo LICENSE; remova esta linha. -->
-A definir.
+Este projeto está sob a licença **MIT**. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.

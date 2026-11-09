@@ -55,6 +55,7 @@ def main(page: ft.Page):
         spacing=10,
         auto_scroll=True,
     )
+    lista_mensagens.controls.append(mensagem("Olá! Sou o assistente inteligente. Como posso ajudá-lo hoje?", do_usuario=False))
 
     campo_texto = ft.TextField(
         hint_text="Digite sua dúvida...",
