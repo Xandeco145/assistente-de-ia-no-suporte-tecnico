@@ -11,3 +11,5 @@ build/
 *.zip
 *.fdb
 firebird/
+banco/*
+!banco/schema.sql

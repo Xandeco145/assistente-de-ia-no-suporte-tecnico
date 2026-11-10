@@ -38,6 +38,11 @@ def aguardar_backend(limite_segundos: int = 30) -> bool:
 
 
 if __name__ == "__main__":
+    if "--sincronizar" in sys.argv:
+        from sincronizacao import sincronizar
+
+        sys.exit(0 if sincronizar() else 1)
+
     threading.Thread(target=subir_backend, daemon=True).start()
     aguardar_backend()
     ft.run(app_gui.main)

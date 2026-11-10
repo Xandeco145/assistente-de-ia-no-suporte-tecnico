@@ -115,22 +115,23 @@ O pacote já inclui o banco de dados fictício, o motor embarcado do Firebird e 
 
 ## Executando a partir do código
 
-**Pré-requisitos:** Python 3.14, Git, uma chave de API do Google AI (Gemini) e o Firebird 5.0.x (servidor instalado **ou** o kit `.zip` de 64 bits, que funciona em modo embarcado).
+- **Pré-requisitos:** Python 3.14, Git, uma chave de API do Google AI (Gemini) e o Firebird 5.0.x (servidor instalado **ou** o kit `.zip` de 64 bits, que funciona em modo embarcado).
+- **Banco de dados:** copie a pasta `dados/` do pacote da Release para a raiz do projeto, ou crie um banco vazio com `banco/schema.sql` e insira suas próprias OS.
 
 ```bash
-git clone <URL-DO-REPOSITORIO>
-cd <PASTA-DO-REPOSITORIO>
+git clone https://github.com/Xandeco145/assistente-de-ia-no-suporte-tecnico.git
+cd assistente-de-ia-no-suporte-tecnico
 
 python -m venv .venv
 .venv\Scripts\activate          # PowerShell/CMD no Windows
 pip install -r requirements.txt
 ```
 
-**Configuração:** em desenvolvimento, o `.env`, o `banco_faiss/` e o `logs/` ficam dentro de `backend/`.
+**Configuração:** o `.env`, o `banco_faiss/` e o `logs/` ficam na raiz do projeto, ao lado do `iniciar.py`, a mesma estrutura do pacote executável.
 
 ```bash
-copy backend\.env.example backend\.env
-# edite backend/.env e preencha GOOGLE_API_KEY, DSN, DB_USER e DB_PASSWORD
+copy .env.example .env
+# edite o .env e preencha GOOGLE_API_KEY, DSN, DB_USER e DB_PASSWORD
 ```
 
 **Banco de dados:** crie a tabela e carregue os dados fictícios (veja [Banco de dados](#banco-de-dados)).
@@ -159,7 +160,7 @@ A documentação interativa da API fica em `http://127.0.0.1:8000/docs`.
 
 ## Configuração (.env)
 
-O arquivo `.env` guarda credenciais e parâmetros e **nunca deve ser versionado**. Use `backend/.env.example` como modelo.
+O arquivo `.env` guarda credenciais e parâmetros e **nunca deve ser versionado**. Use `.env.example`, na raiz do repositório, como modelo.
 
 | Variável | Obrigatória | Padrão | Descrição |
 | --- | --- | --- | --- |
@@ -186,8 +187,8 @@ O sistema consome uma base **existente** em Firebird 5.0.4, em modo somente leit
 
 Scripts do projeto (ajuste os nomes conforme o seu repositório):
 
-- **Criação da tabela:** `<CAMINHO-DO-SCRIPT-SQL>`
-- **Dados fictícios:** `<CAMINHO-DO-SCRIPT-DE-DADOS>`
+- **Criação da tabela:** [`banco/schema.sql`](banco/schema.sql)
+- Os dados de exemplo não fazem parte do repositório. O pacote da Release já traz um banco pronto, com dados fictícios, na pasta `dados/`.
 
 ### Firebird embarcado ou servidor
 
@@ -273,15 +274,16 @@ Dicas:
 │  ├─ sincronizacao.py     # lógica da sincronização (log, tentativas, trava)
 │  ├─ conexao_banco.py     # leitura das OS no Firebird
 │  ├─ configuracao.py      # leitura do .env e caminhos do programa
-│  ├─ schemas/
-│  │  └─ query.py          # modelos de requisição e resposta
-│  └─ .env.example         # modelo de configuração
+│  └─ schemas/
+│     └─ query.py          # modelos de requisição e resposta
 ├─ frontend/
 │  ├─ app_gui.py           # telas do chat e de configurações (Flet)
 │  └─ cliente_api.py       # cliente HTTP da API
-├─ banco/                  # scripts de criação e dados fictícios (ajuste)
+├─ ├─ banco/
+│  └─ schema.sql           # script de criação da tabela
 ├─ iniciar.py              # ponto de entrada do executável (servidor + interface)
 ├─ sincronizador.py        # script para o Agendador de Tarefas
+├─ .env.example            # modelo de configuração
 ├─ requirements.txt
 └─ README.md
 ```

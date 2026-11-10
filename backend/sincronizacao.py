@@ -14,7 +14,6 @@ ESPERA_INICIAL = 30      # segundos
 ESPERA_MAXIMA = 1800     # segundos (30 min)
 
 PASTA_LOGS.mkdir(exist_ok=True)
-TRAVA = FileLock(str(PASTA_LOGS / "sincronizacao.lock"))
 
 ARQUIVO_TRAVA = PASTA_LOGS / "sincronizacao.lock"
 TRAVA = FileLock(str(ARQUIVO_TRAVA))

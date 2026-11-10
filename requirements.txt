@@ -21,3 +21,12 @@ firebird-driver==2.0.3
 
 # Interface Gráfica Desktop
 flet==1.0.4
+
+# Servidor da API
+uvicorn==0.54.0
+
+# Cliente HTTP da interface (chamadas à API)
+httpx==0.28.1
+
+# Trava de arquivo da sincronização (RN06 / execução única)
+filelock==4.2.10
