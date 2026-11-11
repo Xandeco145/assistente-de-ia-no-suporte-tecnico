@@ -2,7 +2,7 @@
 
 Assistente de IA para analistas de suporte técnico. Ele responde dúvidas em linguagem natural usando **somente** o histórico de Ordens de Serviço (OS) encerradas da própria empresa e informa quais OS fundamentaram cada resposta. A solução usa a arquitetura **RAG** (Retrieval-Augmented Generation) e uma interface desktop em Python.
 
-> **Projeto acadêmico.** Curso Superior de Tecnologia em Análise e Desenvolvimento de Sistemas (ULBRA EAD), disciplina Projeto Tecnológico em Desenvolvimento de Sistemas. Todos os dados usados neste repositório são **fictícios**, criados apenas para testes e apresentação segura do projeto.
+> **Projeto acadêmico.** Curso Superior de Tecnologia em Análise e Desenvolvimento de Sistemas (ULBRA EAD), disciplina Projeto Tecnológico em Desenvolvimento de Sistemas. Todos os dados de exemplo são anonimizados e/ou fictícios, criados apenas para testes e apresentação segura do projeto.
 
 ![Tela do chat](docs/img/chat.PNG)
 
@@ -185,7 +185,7 @@ O sistema consome uma base **existente** em Firebird 5.0.4, em modo somente leit
 | `DATA_FECHAMENTO` | `DATE` | Data de fechamento. |
 | `OS_ENCERRADA` | `CHAR(1)` | `'S'` quando a OS foi encerrada. Só estas são sincronizadas. |
 
-Scripts do projeto (ajuste os nomes conforme o seu repositório):
+Scripts do projeto:
 
 - **Criação da tabela:** [`banco/schema.sql`](banco/schema.sql)
 - Os dados de exemplo não fazem parte do repositório. O pacote da Release já traz um banco pronto, com dados fictícios, na pasta `dados/`.
@@ -207,23 +207,27 @@ A sincronização transforma as OS encerradas em vetores e os grava no índice F
 - **Uma por vez:** uma trava de arquivo (`logs/sincronizacao.lock`) impede duas sincronizações simultâneas, inclusive entre o botão e o agendador.
 - **Log:** `logs/log.txt` registra início, andamento, conclusão ou falha e os números das OS sincronizadas. Ele guarda apenas o último ciclo: em caso de falha, as novas tentativas acrescentam linhas; o arquivo só é recomeçado quando uma nova sincronização inicia depois de um ciclo concluído com sucesso (a última linha de um ciclo bem-sucedido é `SINCRONIZAÇÃO CONCLUÍDA COM SUCESSO`).
 
-A sincronização pode ser disparada pelo botão **Sincronizar Manualmente** (tela de configurações) ou pelo script `sincronizador.py`.
+A sincronização pode ser disparada pelo botão **Sincronizar Manualmente** (tela de configurações) ou pelo Agendador de Tarefas do Windows.
 
 ## Agendamento automático (Windows)
 
-O script `sincronizador.py`, na raiz do repositório, executa uma sincronização e termina (código de saída `0` em sucesso e `1` em falha). Ele foi pensado para o **Agendador de Tarefas do Windows**. Por ser um script Python, exige Python e as dependências instaladas na máquina que o executa.
+O próprio executável sincroniza sem abrir a interface quando recebe o argumento `--sincronizar`. Ele roda uma sincronização, grava o log e termina. Por isso o Agendador de Tarefas do Windows funciona sem precisar de Python na máquina.
 
-Configuração sugerida da tarefa:
+Configuração da tarefa:
 
 | Campo | Valor |
 | --- | --- |
-| Programa/script | `python.exe` do ambiente virtual (caminho completo, por exemplo `...\.venv\Scripts\python.exe`) |
-| Argumentos | Caminho completo do `sincronizador.py` |
-| Iniciar em | Pasta raiz do projeto |
+| Programa/script | Caminho completo do `Assistente-IA-Suporte-Tecnico.exe` |
+| Adicione argumentos | `--sincronizar` |
+| Iniciar em | A pasta onde está o `.exe` |
 | Gatilho | Diário, preferencialmente de madrugada |
-| Configurações | "Executar assim que possível se o horário agendado for perdido" e "Não iniciar uma nova instância se a tarefa já estiver em execução" |
+| Configurações | "Executar assim que possível se o horário agendado for perdido" |
 
-A coluna "Resultado da última execução" do Agendador mostra `0x0` em caso de sucesso, e o `logs/log.txt` registra os detalhes.
+Se o aplicativo estiver aberto durante a sincronização, não é preciso reabri-lo: as OS novas já ficam disponíveis no chat quando ela termina. Uma trava de arquivo impede duas sincronizações ao mesmo tempo, inclusive entre o agendador e o botão **Sincronizar Manualmente**.
+
+A tarefa guarda o caminho absoluto do executável. Se a pasta do programa for movida, a tarefa precisa ser recriada.
+
+   Na coluna "Resultado da última execução" do Agendador, `0x0` indica sucesso. Os detalhes de cada execução ficam em `logs/log.txt`.
 
 ## API
 
@@ -280,9 +284,8 @@ Dicas:
 │  ├─ app_gui.py           # telas do chat e de configurações (Flet)
 │  └─ cliente_api.py       # cliente HTTP da API
 ├─ ├─ banco/
-│  └─ schema.sql           # script de criação da tabela
+│     └─ schema.sql        # script de criação da tabela
 ├─ iniciar.py              # ponto de entrada do executável (servidor + interface)
-├─ sincronizador.py        # script para o Agendador de Tarefas
 ├─ .env.example            # modelo de configuração
 ├─ requirements.txt
 └─ README.md
@@ -296,7 +299,7 @@ Os módulos do backend usam imports "planos" (`from configuracao import ...`), p
 - **Três referências por consulta.** A busca traz as 3 OS mais próximas, para limitar o volume enviado ao modelo e o consumo da cota da API.
 - **Sem autenticação nem usuários**, por estar fora do escopo definido para o projeto. Em produção seria necessário proteger a API.
 - **Intervalo mínimo entre perguntas é global.** Hoje ele vale para todos os clientes de uma mesma API.
-- **Dados enviados a serviço externo.** Na sincronização, o texto das OS vai à API de embeddings do Google. Na consulta, a pergunta e as OS recuperadas vão à API do modelo de linguagem. Por isso o projeto usa **somente dados fictícios**. Em uso real, adote um plano de serviço cujos termos garantam que os dados não sejam retidos nem usados para treinar modelos, e anonimize dados pessoais antes da indexação, conforme a LGPD.
+- **Dados enviados a serviço externo.** Na sincronização, o texto das OS vai à API de embeddings do Google. Na consulta, a pergunta e as OS recuperadas vão à API do modelo de linguagem. Por isso o projeto usa apenas dados **anonimizados e fictícios**. Em uso real, adote um plano de serviço cujos termos garantam que os dados não sejam retidos nem usados para treinar modelos, e anonimize dados pessoais antes da indexação, conforme a LGPD.
 - **Consultas não são armazenadas.** Pergunta, resposta e OS recuperadas existem só em memória durante a requisição.
 - **Modelos podem ser descontinuados.** Os modelos Gemini da cadeia de fallback podem mudar. A lista é configurada em `backend/rag.py`.
 - **FAISS em CPU, com arquivos locais.** Adequado ao volume do projeto. Para grandes volumes e muitas consultas, considere FAISS em GPU ou um banco vetorial dedicado.
@@ -320,8 +323,7 @@ Os módulos do backend usam imports "planos" (`from configuracao import ...`), p
 - Limite de requisições por cliente, em vez de global.
 - Autenticação e perfis de acesso.
 - Substituir `langchain-community` por pacotes de integração independentes (o pacote está em processo de descontinuação).
-- Anonimização de dados pessoais antes da indexação.
-- Executável do sincronizador para o Agendador, sem depender de Python instalado.
+- Anonimização de dados pessoais antes da indexação em produção.
 
 ## Autoria e uso de IA
 
