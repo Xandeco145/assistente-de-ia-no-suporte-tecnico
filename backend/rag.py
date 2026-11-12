@@ -33,8 +33,6 @@ gemini_31 = ChatGoogleGenerativeAI(
 gemini_35l = ChatGoogleGenerativeAI(
     model="gemini-3.5-flash-lite",
     thinking_level="low",
-    # temperature=0.0,
-    # thinking_budget=0,
     max_retries=0,
     timeout=12,
 )

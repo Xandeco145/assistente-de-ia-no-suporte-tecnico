@@ -14,8 +14,8 @@ def main(page: ft.Page):
 
     def mensagem(texto: str, do_usuario: bool) -> ft.Row:
         balao = ft.Container(
-            content=ft.Text(texto),
-            bgcolor=ft.Colors.BLUE if do_usuario else ft.Colors.GREY_800,
+            content=ft.Text(texto, color=ft.Colors.WHITE),
+            bgcolor=ft.Colors.BLUE,
             padding=10,
             border_radius=10,
             width=LARGURA_MAX if len(texto) > LIMITE_CARACTERES else None,
