@@ -322,7 +322,7 @@ Os módulos do backend usam imports "planos" (`from configuracao import ...`), p
 - Exibir o texto completo da OS na interface, a partir do número retornado.
 - Limite de requisições por cliente, em vez de global.
 - Autenticação e perfis de acesso.
-- Substituir `langchain-community` por pacotes de integração independentes (o pacote está em processo de descontinuação).
+- Substituir `langchain-community` por pacotes de integração independentes (o pacote foi descontinuado).
 - Anonimização de dados pessoais antes da indexação em produção.
 
 ## Autoria e uso de IA
