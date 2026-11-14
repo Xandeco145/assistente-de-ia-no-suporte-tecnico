@@ -9,17 +9,17 @@ if getattr(sys, "frozen", False):
 else:
     BASE_DIR = Path(__file__).resolve().parent.parent
 
+os.chdir(BASE_DIR)
+
 load_dotenv(BASE_DIR / ".env")
 
 DSN = os.getenv("DSN")
-if DSN and ":" not in DSN:
-    DSN = str(BASE_DIR / DSN)
 
 DB_USER = os.getenv("DB_USER")
 DB_PASSWORD = os.getenv("DB_PASSWORD")
 
-PASTA_FAISS = BASE_DIR / "banco_faiss"
-PASTA_LOGS = BASE_DIR / "logs"
+PASTA_FAISS = Path("banco_faiss")
+PASTA_LOGS = Path("logs")
 
 SINC_MESES = int(os.getenv("SINC_MESES", "6"))
 

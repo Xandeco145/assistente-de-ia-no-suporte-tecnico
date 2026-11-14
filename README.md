@@ -222,6 +222,7 @@ Configuração da tarefa:
 | Iniciar em | A pasta onde está o `.exe` |
 | Gatilho | Diário, preferencialmente de madrugada |
 | Configurações | "Executar assim que possível se o horário agendado for perdido" |
+| Condições | Desmarcar ‘Iniciar a tarefa somente se o computador estiver ligado na rede elétrica’ (em notebooks) |
 
 Se o aplicativo estiver aberto durante a sincronização, não é preciso reabri-lo: as OS novas já ficam disponíveis no chat quando ela termina. Uma trava de arquivo impede duas sincronizações ao mesmo tempo, inclusive entre o agendador e o botão **Sincronizar Manualmente**.
 

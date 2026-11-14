@@ -3,6 +3,11 @@ import flet as ft
 
 from cliente_api import buscar_log, iniciar_sincronizacao, perguntar
 
+try:
+    from versao import VERSAO
+except ImportError:
+    VERSAO = "dev"
+
 LIMITE_CARACTERES = 80
 LARGURA_MAX = 400
 EM_ANDAMENTO = "Sincronização em andamento..."
@@ -14,7 +19,7 @@ def main(page: ft.Page):
 
     def mensagem(texto: str, do_usuario: bool) -> ft.Row:
         balao = ft.Container(
-            content=ft.Text(texto, color=ft.Colors.WHITE),
+            content=ft.Text(texto, color=ft.Colors.WHITE, selectable=True),
             bgcolor=ft.Colors.BLUE,
             padding=10,
             border_radius=10,
@@ -145,6 +150,7 @@ def main(page: ft.Page):
             ),
             ft.Row([botao_sincronizar, texto_status]),
             ft.Card(content=ft.Container(content=campo_log, padding=10), expand=True),
+            ft.Text(f"Versão {VERSAO}", size=11, opacity=0.6),
         ],
         expand=True,
         visible=False,
