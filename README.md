@@ -242,14 +242,25 @@ Documentação interativa (Swagger) em `/docs`.
 
 ## Gerando o executável
 
+Quem só quer usar o sistema baixa o `.zip` da Release e não precisa desta etapa.
+
 O executável é gerado com `flet pack` (PyInstaller) e **precisa ser gerado no Windows**. Da raiz do repositório, com o ambiente virtual ativo:
 
-```bash
-pip install pyinstaller
-flet pack iniciar.py --name Assistente-IA-Suporte-Tecnico --icon icone.ico --product-name "Assistente de IA no Suporte Técnico" --onedir "--pyinstaller-build-args=--paths=backend;frontend"
-```
+1. Instale as dependências de desenvolvimento (inclui o PyInstaller):
 
-O resultado fica em `dist\Assistente-IA-Suporte-Tecnico\`. Para montar o pacote portátil, copie para essa pasta, **ao lado do `.exe`**:
+   ```bash
+   pip install -r requirements-dev.txt
+   ```
+
+2. Atualize o número da versão em `versao.py` (ex.: `VERSAO = "1.0.1"`).
+
+3. Execute o script de build:
+
+   ```bash
+   .\compilar.ps1
+   ```
+
+O script lê a versão do `versao.py`, roda o `flet pack` e grava a versão nas propriedades do `.exe`. O resultado fica em `dist\Assistente-IA-Suporte-Tecnico\`. Antes de distribuir, copie para dentro dessa pasta a pasta `dados\`, a pasta `banco_faiss\` e o arquivo `.env`.
 
 ```
 Assistente-IA-Suporte-Tecnico/
@@ -264,7 +275,6 @@ Assistente-IA-Suporte-Tecnico/
 
 Dicas:
 
-- Acrescente `--debug-console 1` ao comando para manter um console aberto durante os testes. Gere a versão final **sem** essa opção.
 - Teste o pacote em um computador **sem Python e sem Firebird**, descompactado em uma pasta com espaço e acento no nome.
 - Não publique o pacote com uma chave de API real. Use uma chave temporária e revogue-a depois.
 
@@ -289,6 +299,7 @@ Dicas:
 ├─ iniciar.py              # ponto de entrada do executável (servidor + interface)
 ├─ .env.example            # modelo de configuração
 ├─ requirements.txt
+├─ requirements-dev.txt
 └─ README.md
 ```
 
@@ -320,11 +331,10 @@ Os módulos do backend usam imports "planos" (`from configuracao import ...`), p
 
 ## Próximos passos
 
-- Exibir o texto completo da OS na interface, a partir do número retornado.
 - Limite de requisições por cliente, em vez de global.
 - Autenticação e perfis de acesso.
 - Substituir `langchain-community` por pacotes de integração independentes (o pacote foi descontinuado).
-- Anonimização de dados pessoais antes da indexação em produção.
+- Anonimização de dados pessoais antes da indexação em produção, utilizando tecnologias como Regex e Named Entity Recognition (NER).
 
 ## Autoria e uso de IA
 
