@@ -275,7 +275,7 @@ Assistente-IA-Suporte-Tecnico/
 
 Dicas:
 
-- Teste o pacote em um computador **sem Python e sem Firebird**, descompactado em uma pasta com espaço e acento no nome.
+- Teste o pacote num computador **sem Python e sem Firebird**, descompactado em uma pasta com espaço e acento no nome.
 - Não publique o pacote com uma chave de API real. Use uma chave temporária e revogue-a depois.
 
 ## Estrutura do repositório
@@ -294,13 +294,19 @@ Dicas:
 ├─ frontend/
 │  ├─ app_gui.py           # telas do chat e de configurações (Flet)
 │  └─ cliente_api.py       # cliente HTTP da API
-├─ ├─ banco/
-│     └─ schema.sql        # script de criação da tabela
+├─ banco/
+│  └─ schema.sql           # script de criação da tabela
 ├─ iniciar.py              # ponto de entrada do executável (servidor + interface)
 ├─ .env.example            # modelo de configuração
+├─ icone.ico               # ícone do executável
 ├─ requirements.txt
 ├─ requirements-dev.txt
-└─ README.md
+├─ LICENSE
+├─ .gitignore
+├─ README.md
+├─ CHANGELOG.md            # histórico de versões
+├─ versao.py               # versão do sistema
+└─ compilar.ps1            # script de build do executável
 ```
 
 Os módulos do backend usam imports "planos" (`from configuracao import ...`), por isso o servidor deve ser iniciado de dentro de `backend/` (ou com `--app-dir backend`).

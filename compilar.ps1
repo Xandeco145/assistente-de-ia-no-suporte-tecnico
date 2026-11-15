@@ -35,5 +35,3 @@ if ($LASTEXITCODE -ne 0) { throw "A build falhou (codigo $LASTEXITCODE)." }
 
 Write-Host ""
 Write-Host "Pronto: dist\Assistente-IA-Suporte-Tecnico  (versao $versao)"
-Write-Host "Lembrete: copie dados\, banco_faiss\ e .env para dentro da pasta antes de zipar."
-Write-Host "Depois: git tag v$versao  e crie a Release com o mesmo titulo."
