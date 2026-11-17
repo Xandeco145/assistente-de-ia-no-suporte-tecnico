@@ -8,6 +8,8 @@ Assistente de IA para analistas de suporte técnico. Ele responde dúvidas em li
 
 ![Tela de configurações](docs/img/config.PNG)
 
+O design da interface se adapta automaticamente ao tema (claro ou escuro) configurado no Windows do usuário.
+
 ## Sumário
 
 - [Visão geral](#visão-geral)
